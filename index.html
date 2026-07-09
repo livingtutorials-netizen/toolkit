@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Currency Converter — Toolkit</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --border: #e2e4e9;
+    --text: #16181d;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --danger: #dc2626;
+    --radius: 12px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --border: #2a2e37;
+      --text: #e8e9ec;
+      --muted: #9aa1ac;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115;
+    --card: #171a21;
+    --border: #2a2e37;
+    --text: #e8e9ec;
+    --muted: #9aa1ac;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --border: #e2e4e9;
+    --text: #16181d;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 32px 16px 64px;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 650;
+    margin: 0 0 4px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 24px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .rate-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .rate-status button {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .rate-status button:hover { border-color: var(--accent); }
+
+  .row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  input[type="number"], select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 15px;
+    color: var(--text);
+    width: 100%;
+  }
+  input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .swap-btn {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1px;
+  }
+  .swap-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .fee-group {
+    margin-top: 18px;
+  }
+  .fee-options {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .fee-option {
+    flex: 1;
+    min-width: 90px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 8px;
+    font-size: 13.5px;
+    cursor: pointer;
+    background: var(--bg);
+    user-select: none;
+  }
+  .fee-option.active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .result {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .result-amount {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .result-line {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .result-breakdown {
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .save-btn {
+    margin-top: 16px;
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .save-btn:hover { background: var(--accent-hover); }
+  .save-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .history-header h2 {
+    font-size: 15px;
+    margin: 0;
+  }
+  .clear-btn {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-size: 12.5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .history-empty {
+    color: var(--muted);
+    font-size: 13.5px;
+    text-align: center;
+    padding: 20px 0;
+  }
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    gap: 10px;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .hi-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .hi-convert { font-weight: 600; }
+  .hi-meta { font-size: 12px; color: var(--muted); }
+  .hi-remove {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px 6px;
+    flex-shrink: 0;
+  }
+  .hi-remove:hover { color: var(--danger); }
+  .fee-tag {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 20px;
+    background: var(--border);
+    color: var(--text);
+    margin-left: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Currency Converter</h1>
+  <p class="subtitle">Mid-market exchange rates with optional bank fees</p>
+
+  <div class="card">
+    <div class="rate-status">
+      <span id="rateStatus">Loading rates…</span>
+      <button id="refreshBtn" type="button">Refresh</button>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="amount">Amount</label>
+        <input type="number" id="amount" value="100" min="0" step="any" />
+      </div>
+      <div class="field">
+        <label for="fromCcy">From</label>
+        <select id="fromCcy"></select>
+      </div>
+      <button class="swap-btn" id="swapBtn" type="button" title="Swap currencies">⇄</button>
+      <div class="field">
+        <label for="toCcy">To</label>
+        <select id="toCcy"></select>
+      </div>
+    </div>
+
+    <div class="fee-group">
+      <label>Bank fee</label>
+      <div class="fee-options" id="feeOptions">
+        <div class="fee-option active" data-fee="0">No fee</div>
+        <div class="fee-option" data-fee="2">2%</div>
+        <div class="fee-option" data-fee="3.25">3.25%</div>
+      </div>
+    </div>
+
+    <div class="result" id="resultBox">
+      <div class="result-amount" id="resultAmount">—</div>
+      <div class="result-line" id="resultLine"></div>
+      <div class="result-breakdown" id="resultBreakdown"></div>
+    </div>
+
+    <button class="save-btn" id="saveBtn" type="button" disabled>Save this calculation</button>
+  </div>
+
+  <div class="card">
+    <div class="history-header">
+      <h2>Saved calculations</h2>
+      <button class="clear-btn" id="clearHistoryBtn" type="button">Clear all</button>
+    </div>
+    <div id="historyList"><div class="history-empty">No saved calculations yet</div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const CURRENCIES = ["SGD", "USD", "MYR", "IDR", "THB", "JPY"];
+  const STORAGE_KEY = "toolkit.fx.history.v1";
+  const RATES_CACHE_KEY = "toolkit.fx.ratesCache.v1";
+
+  const amountInput = document.getElementById("amount");
+  const fromSelect = document.getElementById("fromCcy");
+  const toSelect = document.getElementById("toCcy");
+  const swapBtn = document.getElementById("swapBtn");
+  const feeOptionsEl = document.getElementById("feeOptions");
+  const rateStatusEl = document.getElementById("rateStatus");
+  const refreshBtn = document.getElementById("refreshBtn");
+  const resultAmountEl = document.getElementById("resultAmount");
+  const resultLineEl = document.getElementById("resultLine");
+  const resultBreakdownEl = document.getElementById("resultBreakdown");
+  const saveBtn = document.getElementById("saveBtn");
+  const historyListEl = document.getElementById("historyList");
+  const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+  let rates = null; // rates relative to base USD: { USD: 1, SGD: x, ... }
+  let ratesDate = null;
+  let selectedFee = 0;
+  let lastComputed = null;
+
+  CURRENCIES.forEach((c) => {
+    const o1 = document.createElement("option");
+    o1.value = c; o1.textContent = c;
+    fromSelect.appendChild(o1);
+    const o2 = document.createElement("option");
+    o2.value = c; o2.textContent = c;
+    toSelect.appendChild(o2);
+  });
+  fromSelect.value = "USD";
+  toSelect.value = "SGD";
+
+  function setStatus(msg, isError) {
+    rateStatusEl.textContent = msg;
+    rateStatusEl.style.color = isError ? "var(--danger)" : "var(--muted)";
+  }
+
+  async function fetchRates(forceFresh) {
+    if (!forceFresh) {
+      const cached = localStorage.getItem(RATES_CACHE_KEY);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          const ageMs = Date.now() - parsed.fetchedAt;
+          if (ageMs < 1000 * 60 * 30) {
+            rates = parsed.rates;
+            ratesDate = parsed.date;
+            setStatus(`Rates as of ${ratesDate} (cached)`);
+            compute();
+            return;
+          }
+        } catch (e) {}
+      }
+    }
+    setStatus("Fetching latest rates…");
+    try {
+      const symbols = CURRENCIES.filter((c) => c !== "USD").join(",");
+      const res = await fetch(`https://api.frankfurter.dev/v1/latest?base=USD&symbols=${symbols}`);
+      if (!res.ok) throw new Error("Request failed");
+      const data = await res.json();
+      rates = { USD: 1, ...data.rates };
+      ratesDate = data.date;
+      localStorage.setItem(RATES_CACHE_KEY, JSON.stringify({ rates, date: ratesDate, fetchedAt: Date.now() }));
+      setStatus(`Rates as of ${ratesDate} (mid-market, ECB)`);
+      compute();
+    } catch (err) {
+      const cached = localStorage.getItem(RATES_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        rates = parsed.rates;
+        ratesDate = parsed.date;
+        setStatus(`Could not refresh — showing cached rates from ${ratesDate}`, true);
+        compute();
+      } else {
+        setStatus("Failed to load exchange rates. Check your connection and refresh.", true);
+      }
+    }
+  }
+
+  function getMidRate(from, to) {
+    if (!rates) return null;
+    if (!(from in rates) || !(to in rates)) return null;
+    return rates[to] / rates[from];
+  }
+
+  function fmt(num, ccy) {
+    const decimals = ccy === "JPY" || ccy === "IDR" ? 0 : 2;
+    return num.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  }
+
+  function compute() {
+    const amount = parseFloat(amountInput.value);
+    const from = fromSelect.value;
+    const to = toSelect.value;
+
+    if (!rates || isNaN(amount) || amount < 0) {
+      resultAmountEl.textContent = "—";
+      resultLineEl.textContent = "";
+      resultBreakdownEl.innerHTML = "";
+      saveBtn.disabled = true;
+      lastComputed = null;
+      return;
+    }
+
+    const midRate = getMidRate(from, to);
+    if (midRate == null) {
+      resultAmountEl.textContent = "—";
+      resultLineEl.textContent = "Rate unavailable for this pair.";
+      saveBtn.disabled = true;
+      lastComputed = null;
+      return;
+    }
+
+    const grossConverted = amount * midRate;
+    const feeAmount = grossConverted * (selectedFee / 100);
+    const netConverted = grossConverted - feeAmount;
+
+    resultAmountEl.textContent = `${fmt(netConverted, to)} ${to}`;
+    resultLineEl.textContent = `${fmt(amount, from)} ${from} → ${to} @ mid-market rate ${midRate.toFixed(6)}`;
+
+    let breakdown = `<div>Mid-market value: ${fmt(grossConverted, to)} ${to}</div>`;
+    if (selectedFee > 0) {
+      breakdown += `<div>Bank fee (${selectedFee}%): −${fmt(feeAmount, to)} ${to}</div>`;
+      breakdown += `<div>You receive: ${fmt(netConverted, to)} ${to}</div>`;
+    } else {
+      breakdown += `<div>No fee applied</div>`;
+    }
+    resultBreakdownEl.innerHTML = breakdown;
+
+    saveBtn.disabled = false;
+    lastComputed = {
+      amount, from, to, midRate, feePercent: selectedFee,
+      grossConverted, feeAmount, netConverted, ratesDate,
+    };
+  }
+
+  feeOptionsEl.addEventListener("click", (e) => {
+    const target = e.target.closest(".fee-option");
+    if (!target) return;
+    document.querySelectorAll(".fee-option").forEach((el) => el.classList.remove("active"));
+    target.classList.add("active");
+    selectedFee = parseFloat(target.dataset.fee);
+    compute();
+  });
+
+  amountInput.addEventListener("input", compute);
+  fromSelect.addEventListener("change", compute);
+  toSelect.addEventListener("change", compute);
+
+  swapBtn.addEventListener("click", () => {
+    const tmp = fromSelect.value;
+    fromSelect.value = toSelect.value;
+    toSelect.value = tmp;
+    compute();
+  });
+
+  refreshBtn.addEventListener("click", () => fetchRates(true));
+
+  // ---- History ----
+  function loadHistory() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveHistory(list) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  }
+
+  function renderHistory() {
+    const list = loadHistory();
+    if (list.length === 0) {
+      historyListEl.innerHTML = '<div class="history-empty">No saved calculations yet</div>';
+      return;
+    }
+    historyListEl.innerHTML = list
+      .slice()
+      .reverse()
+      .map((item) => {
+        const savedDate = new Date(item.savedAt);
+        const feeLabel = item.feePercent > 0 ? `${item.feePercent}% fee` : "no fee";
+        return `
+          <div class="history-item" data-id="${item.id}">
+            <div class="hi-main">
+              <div class="hi-convert">${fmt(item.amount, item.from)} ${item.from} → ${fmt(item.netConverted, item.to)} ${item.to}<span class="fee-tag">${feeLabel}</span></div>
+              <div class="hi-meta">rate ${item.midRate.toFixed(6)} · ${item.ratesDate} · saved ${savedDate.toLocaleString()}</div>
+            </div>
+            <button class="hi-remove" data-id="${item.id}" title="Remove">✕</button>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  saveBtn.addEventListener("click", () => {
+    if (!lastComputed) return;
+    const list = loadHistory();
+    list.push({ ...lastComputed, id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, savedAt: Date.now() });
+    saveHistory(list);
+    renderHistory();
+  });
+
+  historyListEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".hi-remove");
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const list = loadHistory().filter((item) => item.id !== id);
+    saveHistory(list);
+    renderHistory();
+  });
+
+  clearHistoryBtn.addEventListener("click", () => {
+    if (loadHistory().length === 0) return;
+    if (confirm("Clear all saved calculations?")) {
+      saveHistory([]);
+      renderHistory();
+    }
+  });
+
+  renderHistory();
+  fetchRates(false);
+})();
+</script>
+</body>
+</html>
